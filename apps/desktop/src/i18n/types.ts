@@ -649,6 +649,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       failed: string
       kinds: { bundled: string; disk: string; runtime: string }
       installModal: {
+        runInBackground: string
         installFromGit: string
         reviewRepository: string
         repoPlaceholder: string
@@ -1871,6 +1872,10 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
         disabledTitle: string
         disabledMessage: string
         failedSave: string
+        /** Shown, with the switch off, when the machine running Hermes has no default Chromium. */
+        unavailable: string
+        /** Shown instead when that machine's default Chromium has never been launched (no profile yet). */
+        unavailableNoProfile: string
         reimportSignins: string
         signinsImportedTitle: string
         signinsImported: (count: number) => string
@@ -1979,6 +1984,10 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
         emptyHint: string
         loadFailed: string
         toggleFailed: (name: string) => string
+        restartRequired: string
+        restartRequiredTip: string
+        restartRequiredToast: (name: string) => string
+        restartRequiredBanner: (count: number, names: string) => string
         toolsetOn: (name: string, profile: string) => string
         toolsetOff: (name: string, profile: string) => string
         toolsetToggleFailed: (name: string) => string
@@ -2332,6 +2341,18 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
   }
 
   messaging: {
+    sections: { setUp: string; notSetUp: string }
+    manage: string
+    setUp: string
+    filter: string
+    filterShow: string
+    clearSearch: string
+    waitingChip: (count: number) => string
+    turnOn: (name: string) => string
+    noChanges: string
+    emptyTitle: string
+    emptyQuery: (query: string) => string
+    emptyBody: string
     catalog: {
       sectionTitle: string
       badges: { official: string; verified: string }
@@ -2931,6 +2952,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     showMoreIn: (count: number, label: string) => string
     loading: string
     loadMore: string
+    loadOlder: string
     loadCount: (step: number) => string
     messageCount: (count: number) => string
     toolCallCount: (count: number) => string
@@ -3284,6 +3306,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       branchOffFrom: (base: string) => string
       switchTo: (branch: string) => string
       switchFailed: (branch: string) => string
+      branchInFolder: (branch: string, folder: string) => string
       worktrees: string
     }
   }
@@ -3670,6 +3693,8 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       fastFailed: string
       daybreak: string
       daybreakFailed: string
+      /** The large-context toggle; `size` is this account's budget for it, e.g. "872K". */
+      extendedContext: (size: string) => string
     }
     gatewayMenu: {
       connectionLabel: string
@@ -3689,6 +3714,15 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       viewAllLogs: string
       messagingPlatforms: string
       machineStatus: (machine: string, status: string) => string
+      address: string
+      deviceActions: (device: string) => string
+      expandAgentsFor: (device: string) => string
+      collapseAgentsFor: (device: string) => string
+      openInSettings: string
+      ordering: string
+      troubleshootConnection: string
+      viewActivity: string
+      reconnectDevice: string
       checkAgain: string
       switchToMachine: string
       machineSettings: string
@@ -4166,6 +4200,8 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       readAloudFullResponseHint: string
       editMessage: string
       expandMessage: string
+      pinPrompts: string
+      unpinPrompts: string
       scrollToBottom: string
       stop: string
       restorePrevious: string
@@ -4217,6 +4253,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       copyFile: string
       copyPath: string
       failedCalls: (count: number) => string
+      notRecordedCalls: (count: number) => string
       skillActivity: {
         loading: string
         loaded: string
@@ -4244,6 +4281,12 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       resultUnavailable: string
       resultInterrupted: string
       memoryWriteNoted: string
+      previewSummary: (size: string) => string
+      previewSummaryUnknown: string
+      showAllOutput: string
+      loadingFullOutput: string
+      loadFullOutputFailed: string
+      retryLoadFullOutput: string
       actions: {
         read: string
         reading: string

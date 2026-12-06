@@ -363,8 +363,8 @@ the search. New chat (16292:15511) is a 40px radius-3 slab with rimless mono key
 agent picker at the end. The open destination's rail button folds its panel and brings it back: Chats folds the chat sidebar
 ("Hide chats" / "Show chats", `aria-expanded`), Agents, Schedules and Settings their page panel
 ("Hide panel" / "Show panel"); it stays the open destination either way, and ⌘B does the same. Picking
-a destination with a panel from elsewhere shows it whole; a destination without one leaves a folded
-panel alone. Page panels carry no fold button of their own. While a panel is folded on a wide window,
+a destination from elsewhere never unfolds its panel: a panel the user folded stays folded through a
+trip to any other page (HADESK-400). Page panels carry no fold button of their own. While a panel is folded on a wide window,
 Simple mode brings it back from one floating 44×40 button at the stage's top-leading corner, under the
 band (1061:7816, `app/shell/panel-reveal.tsx`), and Advanced from the band's sidebar button; below wide
 the band's button is the sheet's menu in both. Dragging the sidebar's sash 72px under its 280px minimum
@@ -489,7 +489,11 @@ is 13px at 1.6 leading before user scaling. A pinned prompt keeps 12px of cleara
 below its bubble so clipped reply lines never touch it, and reply lines dissolve over the two
 lines beneath it: a still strip at the prompt's edge repaints the stage and fades out downwards
 (`aui_sticky-prompt-edge`). Never soften that edge with a mask on the turns that scroll: it changes
-every frame and redraws each covered reply whole. Retain the current branded
+every frame and redraws each covered reply whole. Below 640px a pinned prompt clamps to one line that
+fades along its end, and carries a pin button (`store/prompt-pin.ts`) that unpins every prompt for
+this app or browser: unpinned prompts stay in flow, whole and unclipped, and scroll away with their
+turn. The button also shows at any width while prompts are unpinned, so the way back stays on screen;
+at 640px and wider a pinned prompt shows no pin. Retain the current branded
 body font, timestamp preference, and working message actions; enabled timestamps
 use caption ink and sit above the bubble. Collapsed tool runs, including
 single-tool runs, use the dashed [2,4] summary frame with a status dot. The stage is a
@@ -745,6 +749,16 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-raw-badge-neutral-ink` | `#e8e8f0` | ″ |  |
 | `--portal-raw-badge-neutral-ink-strong` | `#3f3f46` | ″ |  |
 | `--portal-raw-badge-neutral-tint` | `#ececef` | ″ |  |
+| `--portal-raw-msg-chip-good-fill` | `#005a2e` | ″ | Messaging platform status chips (HADESK-411, Figma 2937:10668): the dark-mode solid pills. |
+| `--portal-raw-msg-chip-good-ink` | `#e2f5ea` | ″ |  |
+| `--portal-raw-msg-chip-warn-fill` | `#4d4a00` | ″ |  |
+| `--portal-raw-msg-chip-warn-ink` | `#faf6c8` | ″ |  |
+| `--portal-raw-msg-chip-attention-fill` | `#6b4000` | ″ |  |
+| `--portal-raw-msg-chip-attention-ink` | `#fdf0dc` | ″ |  |
+| `--portal-raw-msg-chip-danger-fill` | `#931a25` | ″ |  |
+| `--portal-raw-msg-chip-danger-ink` | `#fce7e8` | ″ |  |
+| `--portal-raw-msg-chip-neutral-fill` | `#4a4a55` | ″ |  |
+| `--portal-raw-msg-chip-neutral-ink` | `#ededf0` | ″ |  |
 | `--portal-raw-orange` | `#f27900` | ″ | Figma secondary/orange: pending and warning. |
 | `--portal-raw-danger` | `#a22a20` | ″ | Danger fill and stroke (877:4212, 878:7066, 1038:7836) and its soft status text (877:4312). |
 | `--portal-raw-danger-soft` | `#cc8a84` | ″ |  |
@@ -872,7 +886,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-surface-danger-hover` | `var(--portal-raw-danger-14)` | ″ |  |
 | `--portal-surface-danger-pressed` | `var(--portal-raw-danger-20)` | ″ |  |
 | `--portal-stroke-danger` | `var(--portal-raw-danger-50)` | ″ |  |
-| `--portal-text-danger` | `var(--portal-raw-danger-bright)` | ″ |  |
+| `--portal-text-danger` | `var(--portal-raw-danger-bright)` | `var(--portal-raw-danger)` |  |
 | `--portal-stroke-hairline` | `var(--portal-raw-ink-10)` | ″ | Strokes. Card edges, the panel-to-stage edge, page footer rules (1038:7803). |
 | `--portal-stroke-divider` | `var(--portal-raw-ink-10)` | ″ | Between rows inside a card and under the page tabs (877:4229, 1038:7499): one level, 10% (LB-08). |
 | `--portal-stroke-edge` | `var(--portal-raw-ink-10)` | ″ | The chat sidebar's edge and header rule (Var1 147:7470: light/10). |
@@ -885,6 +899,18 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-status-pending` | `var(--portal-raw-orange)` | `color-mix(in srgb, var(--portal-raw-orange) 70%, var(--portal-raw-black))` |  |
 | `--portal-status-attention` | `var(--portal-raw-amber)` | `var(--portal-raw-badge-amber)` |  |
 | `--portal-status-error-ink` | `var(--portal-raw-danger-soft)` | `var(--portal-raw-danger)` |  |
+| `--msg-chip-good-fill` | `var(--portal-raw-msg-chip-good-fill)` | `var(--portal-raw-badge-green-tint)` | Messaging platform status chips (HADESK-411, Figma 2937:10668). |
+| `--msg-chip-good-ink` | `var(--portal-raw-msg-chip-good-ink)` | `var(--portal-raw-badge-green)` |  |
+| `--msg-chip-warn-fill` | `var(--portal-raw-msg-chip-warn-fill)` | `var(--portal-raw-badge-amber-tint)` |  |
+| `--msg-chip-warn-ink` | `var(--portal-raw-msg-chip-warn-ink)` | `var(--portal-raw-badge-amber)` |  |
+| `--msg-chip-attention-fill` | `var(--portal-raw-msg-chip-attention-fill)` | `var(--portal-raw-badge-amber-tint)` |  |
+| `--msg-chip-attention-ink` | `var(--portal-raw-msg-chip-attention-ink)` | `var(--portal-raw-badge-amber)` |  |
+| `--msg-chip-danger-fill` | `var(--portal-raw-msg-chip-danger-fill)` | `var(--portal-raw-badge-red-tint)` |  |
+| `--msg-chip-danger-ink` | `var(--portal-raw-msg-chip-danger-ink)` | `var(--portal-raw-badge-red)` |  |
+| `--msg-chip-neutral-fill` | `var(--portal-raw-msg-chip-neutral-fill)` | `var(--portal-raw-badge-neutral-tint)` |  |
+| `--msg-chip-neutral-ink` | `var(--portal-raw-msg-chip-neutral-ink)` | `var(--portal-raw-badge-neutral-ink-strong)` |  |
+| `--msg-chip-brand-fill` | `var(--portal-surface-brand)` | `var(--portal-raw-brand-12)` |  |
+| `--msg-chip-brand-ink` | `var(--portal-text-on-brand)` | `var(--portal-raw-accent-ink-light)` |  |
 | `--portal-focus-ring-color` | `var(--portal-text-brand)` | ″ |  |
 | `--portal-surface-brand-pressed` | `color-mix(in srgb, var(--portal-surface-brand) 80%, var(--portal-raw-black))` | ″ | Interactive control state fills and strokes. |
 | `--portal-surface-brand-tile-hover` | `color-mix(in srgb, var(--portal-surface-brand) 85%, var(--portal-raw-black))` | ″ |  |
@@ -925,9 +951,11 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 |---|---|---|---|
 | `--portal-font-display` | `var(--dt-font-chosen, 'Oswald'), var(--dt-font-sans)` | ″ | H1, panel, dialog and drawer titles, the wordmark. |
 | `--portal-font-body` | `var(--dt-font-chosen, 'Mona Sans'), var(--dt-font-sans)` | ″ | Every other line of UI. |
-| `--portal-font-mono` | `var(--dt-font-mono)` | ″ | Paths, ids, code and an agent's own words (the SOUL preview, 877:4245): the theme's mono, the bundled JetBrains Mono standing in for Aeonik Fono. |
+| `--portal-font-mono` | `var(--dt-font-mono)` | ″ | Raw data only: code, paths, ids, slugs and backend output, where columns and glyph shapes carry meaning. The theme's mono, the bundled JetBrains Mono standing in for Aeonik Fono. |
+| `--portal-font-signal` | `var(--dt-font-chosen, var(--dt-font-mono)), var(--dt-font-mono)` | ″ | Signal text drawn in the mono face (Figma's Nous/Uppercase and Nous/Metadata: tags, statuses, eyebrows, keycaps, captions, status-bar chips, an agent's own words). It is read, not parsed, so a chosen font leads it too; without one it is the mono face Figma draws. |
 | `--portal-type-display-xl-size` | `2.5rem` | ″ | Page H1, agent name (1036:7378). |
 | `--portal-type-display-lg-size` | `1.875rem` | ″ | Panel title, sub-page H2, dialog and drawer title (1036:7476, 1038:7797). |
+| `--portal-type-display-md-size` | `2.25rem` | ″ | Messaging platform drawer title (HADESK-411, Figma 2937:10668: Oswald Light 36/44). |
 | `--portal-type-display-sm-size` | `1.25rem` | ″ | Global nav brand mark (HADESK-265 / Figma 2659:20401: Oswald Light 20/24, -1%). |
 | `--portal-type-section-size` | `0.875rem` | ″ | Section heading, stat value (1036:7481). |
 | `--portal-type-body-size` | `0.875rem` | ″ | Row label, button, tab, input value (label 500, body 400); a dialog's body, its field labels and its lists (design review 2026-11-17: 14px body in the redesign). |
@@ -1062,6 +1090,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-radius-control` | `3px` | ″ | Buttons, inputs, selects, checkboxes, keycaps, chrome buttons, page-panel rows (1036:7409). |
 | `--portal-radius-card` | `4px` | ″ | Cards, tables, banners, menus (1036:7576, 878:6044). |
 | `--portal-radius-tile` | `12px` | ″ | Media cards and the collections they sit beside (Library 1163:18113: 12px; its table draws 15, held to the card's step). |
+| `--portal-radius-sheet-tile` | `0.625rem` | ″ | Messaging platform drawer logo (HADESK-411, Figma 2936:10604: 57px tile, 10px radius). |
 | `--portal-radius-surface` | `6px` | ″ | Chat content (bubble, tool row, code card) and chat-sidebar rows (491:40655, 147:7470). |
 | `--portal-radius-floating` | `8px` | ″ | Popovers, dialogs, choice tiles (616:1685). |
 | `--portal-radius-panel` | `9px` | ″ | The outer top corner of panels, the stage and the composer (906:19804). |
@@ -1120,10 +1149,12 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 |---|---|---|---|
 | `--portal-layer-dock` | `5` | ″ | The docked composer's own top layer (its spectrum edge over the card). |
 | `--portal-layer-stage-overlay` | `20` | ″ | What floats over the transcript inside the stage (the conversation header row). |
-| `--portal-layer-sheet-scrim` | `44` | ″ | Sheets below wide (the chat sidebar, a page panel) and their scrim: over the stage and the band, under menus and popovers (z-50), so a row's menu opens over its sheet. The rail joins a compact sheet from outside the page layer (route pages are z-50), so it alone sits just over it. |
+| `--portal-layer-sheet-scrim` | `44` | ″ | Sheets below wide (the chat sidebar, a page panel) and their scrim: over the stage and the band, under menus and popovers (z-50), so a row's menu opens over its sheet. The rail joins a compact sheet from outside the page layer, so it alone sits just over route pages and z-50 surfaces. |
 | `--portal-layer-sheet` | `45` | ″ |  |
 | `--portal-layer-sheet-rail` | `51` | ″ |  |
-| `--portal-layer-status-bar` | `50` | ″ | The status bar stands in the canvas on route pages too (z-50, mounted before it), and under the menus and popovers opened after it. |
+| `--portal-layer-page` | `46` | ″ | Full-page route overlays (Settings, Agents, Routines, …): over the layout frame and root sheet scrim, under the global nav resize handle and z-50 sheets, menus, popovers and status bar. |
+| `--portal-layer-nav-resize` | `47` | ″ | Global nav trailing-edge resize handle: straddles the rail seam over full-page route overlays while staying under z-50 modal sheets, menus, popovers and dialogs. |
+| `--portal-layer-status-bar` | `50` | ″ | The status bar stands in the canvas on route pages too, and under the menus and popovers opened after it. |
 | `--portal-layer-spotlight` | `52` | ″ | A splash row's spotlight on the nav (app/discovery/nav-spotlight.tsx): over the rail, the chat sidebar and their sheets, which it points into; it is never hit. |
 | `--portal-layer-popover` | `55` | ″ | Hover/focus popovers floating beside the sidebar: above sheets and the rail. |
 
@@ -1197,8 +1228,8 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-dot-gap` | `0.75rem` | ″ |  |
 | `--portal-sidebar-caption` | `0.625rem` | ″ | Tags, ages and statuses: Figma's Nous/Uppercase, the mono signal font at 10px, 0.6px tracking. |
 | `--portal-sidebar-caption-tracking` | `0.06em` | ″ |  |
-| `--portal-sidebar-meta-font` | `var(--portal-font-mono)` | ″ |  |
-| `--portal-sidebar-label-font` | `var(--portal-font-mono)` | ″ | Section captions: Nous/Metadata, the mono signal font in sentence case (16292:15526); 14px where Figma draws 13, as every 13px UI step (type.css › --portal-type-ui-size). |
+| `--portal-sidebar-meta-font` | `var(--portal-font-signal)` | ″ |  |
+| `--portal-sidebar-label-font` | `var(--portal-font-signal)` | ″ | Section captions: Nous/Metadata, the mono signal font in sentence case (16292:15526); 14px where Figma draws 13, as every 13px UI step (type.css › --portal-type-ui-size). |
 | `--portal-sidebar-label-size` | `var(--portal-type-ui-size)` | ″ |  |
 | `--portal-sidebar-label-line` | `1rem` | ″ |  |
 | `--portal-sidebar-label-glyph` | `1rem` | ″ |  |
@@ -1221,13 +1252,13 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-action-pad` | `0.75rem` | ″ |  |
 | `--portal-sidebar-action-gap` | `0.625rem` | ″ |  |
 | `--portal-sidebar-action-weight` | `500` | ″ |  |
-| `--portal-sidebar-key-font` | `var(--portal-font-mono)` | ″ |  |
+| `--portal-sidebar-key-font` | `var(--portal-font-signal)` | ″ |  |
 | `--portal-sidebar-key-ink` | `var(--ui-text-tertiary)` | ″ |  |
 | `--portal-sidebar-search-button` | `var(--portal-row-chrome)` | ″ |  |
 | `--portal-sidebar-machine-fill` | `var(--portal-raw-ink-2)` | ″ | An open machine is one card (set 16292:15581): radius 12, light/2, 5px in from the rows on each side, its header 16px over and under its name; its agents 6px inside it. |
 | `--portal-sidebar-machine-radius` | `12px` | ″ |  |
 | `--portal-sidebar-machine-pad` | `0.3125rem` | ″ |  |
-| `--portal-sidebar-machine-head` | `3.25rem` | ″ |  |
+| `--portal-sidebar-machine-head` | `2.5rem` | ″ |  |
 | `--portal-sidebar-agent-inset` | `0.25rem` | ″ | Agent cards (16292:15592): radius 9, 6px leading pad (12 to the name past the 32px tile), 16px trailing, 12px over and under, a soft drop shadow. The open agent is the brand slab, white .10 / black .40 / blue (#2E2EA8); the others white .10 / black .60 / blue .30 (16292:15630). Both carry the CRT texture at 5% colour-dodge. Light draws both as blue .10 on white .80 under a 1px brand rule, the open one solid brand, the others brand .10 (16292:25188, 16292:25226), the texture at 90%. |
 | `--portal-sidebar-agent-radius` | `9px` | ″ |  |
 | `--portal-sidebar-agent-pad-block` | `0.75rem` | ″ |  |
@@ -1256,6 +1287,11 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-meta` | `var(--ui-text-quaternary)` | ″ |  |
 | `--portal-sidebar-green` | `var(--portal-status-online)` | ″ |  |
 | `--portal-sidebar-orange` | `var(--portal-status-pending)` | ″ |  |
+| `--portal-device-dot` | `0.375rem` | ″ | Device row (HADESK-435): a 6px dot, the name, the folded count, a reserved 88px status slot, New agent, and the disclosure at the far right. The dropdown is 300 wide with 16px insets and 36px detail/action rows; it borrows the sidebar's popover radius and the floating shadow. |
+| `--portal-device-status-slot` | `5.5rem` | ″ |  |
+| `--portal-device-menu-width` | `18.75rem` | ″ |  |
+| `--portal-device-menu-radius` | `var(--portal-sidebar-popover-radius)` | ″ |  |
+| `--portal-device-row` | `2.25rem` | ″ |  |
 | `--portal-sidebar-amber` | `var(--portal-status-attention)` | ″ |  |
 | `--portal-sidebar-popover-radius` | `10px` | ″ |  |
 | `--portal-sidebar-count-fill` | `var(--portal-raw-brand-25)` | `var(--portal-raw-brand-10)` |  |
