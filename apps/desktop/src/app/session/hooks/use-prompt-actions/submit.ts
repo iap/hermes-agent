@@ -32,6 +32,7 @@ import { noteDesktopChatSession } from '@/store/native-notifications'
 import { clearNotifications, diskFullNotificationKey, isDiskFullError, notify, notifyError } from '@/store/notifications'
 import { consumePendingCredentialWarning, requestDesktopOnboarding } from '@/store/onboarding'
 import { trackPendingSubmission } from '@/store/pending-submissions'
+import { flushPresenceForSubmit } from '@/store/presence'
 import { isStoredTranscriptReadOnly } from '@/store/read-only-transcript'
 import { replyToWire } from '@/store/reply-target'
 import {
@@ -396,14 +397,19 @@ function adoptionForRetry(submissionId: string | undefined, intent: () => string
 
 // The optimistic turn on a runtime's state, its clock armed at Enter. Idempotent: the bubble is
 // appended once. `bubble` null = an off-screen send (no bubble, leftovers still settled).
-function seedSubmitTurn(
+export function seedSubmitTurn(
   state: ClientSessionState,
   enteredAt: number,
   optimisticId: string,
   bubble: (() => ChatMessage) | null
 ): ClientSessionState {
+  const reserved = state.messages.some(m => m.id === optimisticId)
   return {
     ...state,
+    // A legacy agent can fail before message.start, even before the ACK.
+    // Only a new foreground reservation opens a slot, not a queue or redirect.
+    failedTurnMessageId: reserved ? state.failedTurnMessageId : null,
+    heartbeatSettledStreamId: reserved ? state.heartbeatSettledStreamId : null,
     // A fresh user message may never land after a still-pending
     // assistant bubble — settle any leftover (drop it when empty)
     // before appending, or a stale spinner gets stranded
@@ -413,7 +419,7 @@ function seedSubmitTurn(
     // leftovers but append NO bubble: an absent row can't become a
     // dead branch sibling in the runtime repository. The durable row
     // is typed hidden by the gateway, so resume stays bubble-free.
-    messages: state.messages.some(m => m.id === optimisticId)
+    messages: reserved
       ? state.messages
       : bubble
         ? [...finalizeInterruptedMessages(state.messages, state.streamId), bubble()]
@@ -539,6 +545,27 @@ function noteAcceptedPromptSubmit(receiptSessionId: string): void {
 /** The first large-paste preview among the attachments (titler input only). */
 function firstTitlePreview(attachments: ComposerAttachment[]): string | undefined {
   return attachments.find(a => typeof a.titlePreview === 'string' && a.titlePreview.trim())?.titlePreview
+}
+
+// Mark ambiguous transport failures only at the prompt boundary, never during staging, and flush
+// presence at most once per user-initiated submit so busy retries do not spam reports.
+function createPromptSender(
+  requestGateway: SubmitPromptDeps['requestGateway'],
+  options?: SubmitTextOptions
+): (sent: Record<string, unknown>) => Promise<SubmitReceipt> {
+  let presenceFlushed = false
+
+  return sent => {
+    if (!presenceFlushed && !options?.fromQueue && options?.displayKind !== 'hidden') {
+      presenceFlushed = true
+      flushPresenceForSubmit()
+    }
+
+    return requestGateway<SubmitReceipt>('prompt.submit', sent, PROMPT_SUBMIT_REQUEST_TIMEOUT_MS).catch(error => {
+      reportUncertainDelivery(error, options)
+      throw error
+    })
+  }
 }
 
 export function useSubmitPrompt(deps: SubmitPromptDeps) {
@@ -1429,12 +1456,7 @@ export function useSubmitPrompt(deps: SubmitPromptDeps) {
           return abortForSessionSwitch(liveSessionId)
         }
 
-        // Mark ambiguous transport failures only at the prompt boundary, never during staging.
-        const sendPrompt = (sent: Record<string, unknown>) =>
-          requestGateway<SubmitReceipt>('prompt.submit', sent, PROMPT_SUBMIT_REQUEST_TIMEOUT_MS).catch(error => {
-            reportUncertainDelivery(error, options)
-            throw error
-          })
+        const sendPrompt = createPromptSender(requestGateway, options)
         let submitErr: unknown = null
         let legacyAccepted = false
         // The identity the backend actually accepted: the live runtime id,
