@@ -1723,6 +1723,7 @@ export const zhOverrides = {
       sshErrNotInstalled:
         '远程主机上未安装 Hermes。请在远程安装（curl -fsSL https://hermes-agent.nousresearch.com/install.sh | sh）或设置 Hermes 路径。',
       sshErrPlatform: '不支持的远程平台。Hermes Desktop 的 SSH 模式支持 Linux、macOS 和 Windows 远程主机。',
+      sshRetryPaused: (seconds: number) => `重试已暂停，请在 ${seconds} 秒后重试。`,
       sshErrTimeout: 'SSH 连接超时。主机可能无法访问或处于休眠状态。',
       sshErrUpdateRequired: '使用 Desktop SSH 连接前，请更新远程主机上的 Hermes。',
       sshErrInteractiveAuth:
@@ -3858,6 +3859,9 @@ export const zhOverrides = {
       goalDoneTurns: turns => `共 ${turns} 轮`,
       goalTurn: turn => `第 ${turn} 轮`,
       goalActions: '目标操作',
+      copyGoal: '复制目标',
+      editGoal: '编辑目标',
+      stopGoal: '停止目标',
       viewDetails: '查看详情',
       addCriterion: '添加条件',
       addCriterionDialogTitle: '添加条件',
@@ -4705,6 +4709,7 @@ export const zhOverrides = {
     zoneMenuLabel: title => `${title} 的区域选项`,
     lastTabKeptTitle: '保留最后一个标签',
     resizePanes: '调整窗格大小',
+    closePane: '关闭窗格并保留标签页',
     lastTabKeptBody: '该区域至少需要一个可见标签。请先显示另一个标签，或折叠整个侧边栏。',
     toggleStripTab: title => `切换 ${title} 标签`,
     minimize: '最小化',
@@ -5179,6 +5184,7 @@ export const zhOverrides = {
       '尚无已连接的后端认领这个较早的会话，因此它以只读记录方式打开。历史记录完好；在有后端认领之前无法发送消息。',
     readOnlyTranscriptSendBlocked: '该会话目前以只读记录方式打开——发送已禁用。',
     machineUnreachable: machine => (machine ? `无法连接到 ${machine}` : '无法连接到机器'),
+    chatUpdatesPaused: '更新和发送已暂停',
     sessionReconnectFailed: '无法重新连接此会话',
     resumeStrandedTitle: '无法加载此会话',
     resumeStrandedBody: '与此会话的连接失败，自动重试已停止。请确认网关正在运行，然后重试。',

@@ -1347,6 +1347,7 @@ export const jaOverrides = {
         'リモートホストに Hermes がインストールされていません。リモートでインストールする（curl -fsSL https://hermes-agent.nousresearch.com/install.sh | sh）か、Hermes パスを設定してください。',
       sshErrPlatform:
         'サポートされていないリモートプラットフォームです。Hermes Desktop の SSH モードは Linux、macOS、Windows のリモートホストに対応しています。',
+      sshRetryPaused: (seconds: number) => `再試行を ${seconds} 秒間停止しています。`,
       sshErrTimeout: 'SSH 接続がタイムアウトしました。ホストが到達不能、またはスリープ中の可能性があります。',
       sshErrUpdateRequired: 'Desktop SSH で接続する前に、リモートホストの Hermes を更新してください。',
       sshErrInteractiveAuth:
@@ -3006,6 +3007,9 @@ export const jaOverrides = {
       goalDoneTurns: turns => `${turns} ターン`,
       goalTurn: turn => `ターン ${turn}`,
       goalActions: 'ゴールのアクション',
+      copyGoal: 'ゴールをコピー',
+      editGoal: 'ゴールを編集',
+      stopGoal: 'ゴールを停止',
       viewDetails: '詳細を表示',
       addCriterion: '基準を追加',
       addCriterionDialogTitle: '基準の追加',
@@ -3768,6 +3772,7 @@ export const jaOverrides = {
     hideStripTab: title => `${title} を隠す`,
     lastTabKeptTitle: '最後のタブは残ります',
     resizePanes: 'ペインのサイズを変更',
+    closePane: 'タブを残してペインを閉じる',
     lastTabKeptBody:
       'このゾーンには少なくとも 1 つの表示タブが必要です。先に別のタブを表示するか、サイドバー全体を折りたたんでください。',
     toggleStripTab: title => `${title} タブを切り替え`,
@@ -4263,6 +4268,7 @@ export const jaOverrides = {
       'この古いチャットを所有するバックエンドがまだ接続されていないため、読み取り専用のトランスクリプトとして開きました。履歴は無事です。バックエンドが所有を認識するまで送信は無効です。',
     readOnlyTranscriptSendBlocked: 'このチャットは読み取り専用トランスクリプトとして開いています。送信は無効です。',
     machineUnreachable: machine => (machine ? `${machine} に接続できません` : 'マシンに接続できません'),
+    chatUpdatesPaused: '更新と送信を一時停止中',
     sessionReconnectFailed: 'このセッションに再接続できませんでした',
     resumeStrandedTitle: 'このセッションを読み込めませんでした',
     resumeStrandedBody:
